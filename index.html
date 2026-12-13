@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGTIME</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GGTIME">
+<meta name="theme-color" content="#1d4ed8">
+</head>
+<body style="margin:0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: app de uma coluna para celular, navegação fixa embaixo, formulário no topo de cada aba e lançamentos recentes abaixo. */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#142033; --muted:#5b6778; --line:#d9dfe8;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --accent-soft:#e3ebff;
+  --ok:#0f7a5c; --danger:#b42318;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131b; --surface:#161d28; --ink:#e8edf5; --muted:#9aa6b8; --line:#2a3342;
+    --accent:#7da2ff; --accent-ink:#0b1220; --accent-soft:#1d2b4d; --ok:#4fd1a5; --danger:#ff8a80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131b; --surface:#161d28; --ink:#e8edf5; --muted:#9aa6b8; --line:#2a3342;
+  --accent:#7da2ff; --accent-ink:#0b1220; --accent-soft:#1d2b4d; --ok:#4fd1a5; --danger:#ff8a80;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;padding-bottom:84px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+h1{font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin:0;text-wrap:balance}
+.who{font-size:.82rem;color:var(--muted);max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding-block:16px;display:flex;flex-direction:column;gap:14px}
+section[data-tab]{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.aviso{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:.9rem}
+.lbl{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.hint{font-size:.8rem;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;display:block}
+.chips input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:500}
+.chips input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:46px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:0 18px;cursor:pointer}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{min-height:36px;padding:0 12px;font-size:.88rem}
+.erro{color:var(--danger);font-size:.88rem;margin:0}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.it{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it-main{flex:1;min-width:0}
+.it-t{font-weight:600;overflow-wrap:anywhere}
+.it-m{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.it-v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
+.del{background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;padding:6px 4px;cursor:pointer}
+.del.arm{color:var(--danger);font-weight:600}
+.vazio{color:var(--muted);font-size:.9rem;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.kpi b{display:block;font-family:var(--font-display);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.kpi.wide{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}
+th,td{padding:8px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;border-top:0}
+tfoot td{font-weight:600}
+.sem{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center}
+.qgrid .h{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
+.qgrid .h:first-child{text-align:left}
+.qgrid .o{font-weight:500;overflow-wrap:anywhere}
+.qgrid input{text-align:center;padding:0 4px}
+.qtot{display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
+.mes{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mes strong{font-family:var(--font-display);font-size:1.05rem}
+.mes button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
+.mes button:disabled{opacity:.35;cursor:default}
+.stabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.stab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:start}
+.stab b{font-size:.85rem}
+.stab span{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.stab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stab[aria-selected=true] span{color:var(--accent-ink);opacity:.85}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav button{background:none;border:0;border-radius:8px;min-height:44px;font:inherit;font-size:.74rem;font-weight:600;color:var(--muted);padding:0 2px;cursor:pointer}
+nav button[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:6;max-width:90vw}
+.nome-v{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nome-v strong{font-family:var(--font-display);font-size:1.15rem;overflow-wrap:anywhere}
+</style>
+
+<header class="top"><div class="wrap"><h1>GGTIME</h1><span class="who" id="who"></span><button type="button" class="btn ghost small" id="sair">Sair</button></div></header>
+
+<main class="wrap">
+  <div class="aviso" id="aviso" hidden></div>
+
+  <!-- CAPTAÇÃO (aba inicial, com o nome do corretor) -->
+  <section data-tab="captacao" id="tab-captacao">
+    <div class="card" id="semana">
+      <div class="mes"><button type="button" id="mes-ant" aria-label="Mês anterior">‹</button><strong id="mes-nome"></strong><button type="button" id="mes-prox" aria-label="Próximo mês">›</button></div>
+      <div class="stabs" id="cap-tabs" role="tablist" aria-label="Semanas do mês"></div>
+      <div>
+        <p class="sem" id="cap-sem"></p>
+      </div>
+    </div>
+
+    <div class="card" id="perfil">
+      <div id="perfil-ver" class="nome-v" hidden>
+        <div><span class="lbl" style="margin:0">Corretor</span><strong id="nome-ver"></strong></div>
+        <button class="btn ghost small" type="button" id="nome-alt">Alterar</button>
+      </div>
+      <form id="perfil-edit" novalidate>
+        <label class="lbl" for="nome-in">Corretor <span class="hint">· seu nome como aparece no relatório</span></label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="nome-in" name="nome" autocomplete="name" placeholder="Nome do corretor" maxlength="80">
+          <button class="btn" type="submit">Salvar</button>
+        </div>
+        <p class="erro" id="nome-erro" hidden></p>
+      </form>
+    </div>
+
+    <form class="card" id="f-captacao" novalidate>
+      <h2>Resumo semanal de captações</h2>
+      <input type="hidden" id="cap-data" name="data" data-touched="1">
+      <div class="qgrid" id="cap-grid" role="group" aria-label="Quantidade captada por origem"></div>
+      <div class="qtot"><span>Total da semana</span><span id="cap-tot">0</span></div>
+      <p class="erro" hidden></p>
+      <button class="btn" type="submit">Salvar resumo da semana</button>
+    </form>
+
+    <div class="card">
+      <div class="head"><h2>Semanas lançadas</h2><span class="count" id="n-captacao">0</span></div>
+      <p class="vazio" id="v-captacao">Nenhuma semana lançada ainda. Preencha o resumo acima e ele aparece aqui.</p>
+      <ul class="list" id="l-captacao"></ul>
+    </div>
+  </section>
+
+  <!-- AGENDAMENTOS -->
+  <section data-tab="agendamento" id="tab-agendamento" hidden>
+    <form class="card" id="f-agendamento" novalidate>
+      <h2>Novo agendamento</h2>
+      <div class="row">
+        <div><label class="lbl" for="age-data">Data</label><input type="date" id="age-data" name="data" required></div>
+        <div><label class="lbl" for="age-hora">Hora</label><input type="time" id="age-hora" name="hora" required></div>
+      </div>
+      <div><label class="lbl" for="age-proj">Projeto</label><input type="text" id="age-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
+      <div><span class="lbl">Tipo de agendamento</span><div class="chips" role="radiogroup" aria-label="Tipo de agendamento"><label><input type="radio" name="categoria" value="Indicação" required><span>Indicação</span></label><label><input type="radio" name="categoria" value="Retorno"><span>Retorno</span></label></div></div>
+      <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
+      <div><span class="lbl">Estoque ou lançamento</span><div class="chips" role="radiogroup" aria-label="Estoque ou lançamento"><label><input type="radio" name="modalidade" value="Estoque" required><span>Estoque</span></label><label><input type="radio" name="modalidade" value="Lançamento"><span>Lançamento</span></label></div></div>
+      <p class="erro" hidden></p>
+      <button class="btn" type="submit">Lançar agendamento</button>
+    </form>
+    <div class="card">
+      <div class="head"><h2>Agendamentos lançados</h2><span class="count" id="n-agendamento">0</span></div>
+      <p class="vazio" id="v-agendamento">Nenhum agendamento ainda.</p>
+      <ul class="list" id="l-agendamento"></ul>
+    </div>
+  </section>
+
+  <!-- ATENDIMENTO -->
+  <section data-tab="atendimento" id="tab-atendimento" hidden>
+    <form class="card" id="f-atendimento" novalidate>
+      <h2>Novo atendimento</h2>
+      <div class="row">
+        <div><label class="lbl" for="ate-data">Data</label><input type="date" id="ate-data" name="data" required></div>
+        <div><label class="lbl" for="ate-hora">Hora</label><input type="time" id="ate-hora" name="hora" required></div>
+      </div>
+      <div><label class="lbl" for="ate-proj">Projeto</label><input type="text" id="ate-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
+      <div><span class="lbl">Tipo de atendimento</span><div class="chips" role="radiogroup" aria-label="Tipo de atendimento"><label><input type="radio" name="categoria" value="Indicação" required><span>Indicação</span></label><label><input type="radio" name="categoria" value="Retorno"><span>Retorno</span></label><label><input type="radio" name="categoria" value="Espontânea"><span>Espontânea</span></label></div></div>
+      <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
+      <div><span class="lbl">Estoque ou lançamento</span><div class="chips" role="radiogroup" aria-label="Estoque ou lançamento"><label><input type="radio" name="modalidade" value="Estoque" required><span>Estoque</span></label><label><input type="radio" name="modalidade" value="Lançamento"><span>Lançamento</span></label></div></div>
+      <p class="erro" hidden></p>
+      <button class="btn" type="submit">Lançar atendimento</button>
+    </form>
+    <div class="card">
+      <div class="head"><h2>Atendimentos lançados</h2><span class="count" id="n-atendimento">0</span></div>
+      <p class="vazio" id="v-atendimento">Nenhum atendimento ainda.</p>
+      <ul class="list" id="l-atendimento"></ul>
+    </div>
+  </section>
+
+  <!-- VENDAS -->
+  <section data-tab="venda" id="tab-venda" hidden>
+    <form class="card" id="f-venda" novalidate>
+      <h2>Nova venda</h2>
+      <div class="row">
+        <div><label class="lbl" for="ven-data">Data</label><input type="date" id="ven-data" name="data" required></div>
+        <div><label class="lbl" for="ven-proj">Projeto</label><input type="text" id="ven-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
+      </div>
+      <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
+      <div><span class="lbl">Estoque ou lançamento</span><div class="chips" role="radiogroup" aria-label="Estoque ou lançamento"><label><input type="radio" name="modalidade" value="Estoque" required><span>Estoque</span></label><label><input type="radio" name="modalidade" value="Lançamento"><span>Lançamento</span></label></div></div>
+      <div><label class="lbl" for="ven-ponto">Pontos</label><input type="text" id="ven-ponto" name="ponto" placeholder="Digite os pontos" maxlength="120" required></div>
+      <div class="row">
+        <div><label class="lbl" for="ven-vgv">VGV <span class="hint">· valor geral de vendas</span></label><input type="text" id="ven-vgv" name="vgv" inputmode="decimal" placeholder="0,00" required></div>
+        <div><label class="lbl" for="ven-cc">Comissão corretor</label><input type="text" id="ven-cc" name="comCorretor" inputmode="decimal" placeholder="0,00" required></div>
+        <div><label class="lbl" for="ven-cg">Comissão gerente</label><input type="text" id="ven-cg" name="comGerente" inputmode="decimal" placeholder="0,00" required></div>
+        <div><label class="lbl" for="ven-cd">Comissão diretor</label><input type="text" id="ven-cd" name="comDiretor" inputmode="decimal" placeholder="0,00" required></div>
+      </div>
+      <p class="erro" hidden></p>
+      <button class="btn" type="submit">Lançar venda</button>
+    </form>
+    <div class="card">
+      <div class="head"><h2>Vendas lançadas</h2><span class="count" id="n-venda">0</span></div>
+      <p class="vazio" id="v-venda">Nenhuma venda ainda.</p>
+      <ul class="list" id="l-venda"></ul>
+    </div>
+  </section>
+
+  <!-- RESUMO E RELATÓRIO -->
+  <section data-tab="resumo" id="tab-resumo" hidden>
+    <div class="card">
+      <h2>Período</h2>
+      <div class="row">
+        <div><label class="lbl" for="de">De</label><input type="date" id="de"></div>
+        <div><label class="lbl" for="ate">Até</label><input type="date" id="ate"></div>
+      </div>
+      <span class="hint">Deixe em branco para incluir tudo. Vale para o resumo e para o relatório.</span>
+    </div>
+
+    <div class="card">
+      <h2 id="res-tit">Seus números</h2>
+      <div class="kpis">
+        <div class="kpi"><b id="k-captacao">0</b><span>Captações</span></div>
+        <div class="kpi"><b id="k-agendamento">0</b><span>Agendamentos</span></div>
+        <div class="kpi"><b id="k-atendimento">0</b><span>Atendimentos</span></div>
+        <div class="kpi"><b id="k-venda">0</b><span>Vendas</span></div>
+        <div class="kpi wide"><b id="k-vgv">R$ 0,00</b><span>VGV vendido</span></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>Origem</th><th>Capt.</th><th>Agend.</th><th>Atend.</th><th>Vendas</th></tr></thead><tbody id="tb-origem"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card" id="equipe" hidden>
+      <div class="head"><h2>Equipe</h2><button class="btn ghost small" type="button" id="eq-atu">Atualizar</button></div>
+      <p class="vazio" id="eq-st">Carregando a equipe…</p>
+      <div class="scroll"><table id="tb-equipe" hidden><thead><tr><th>Corretor</th><th>Capt.</th><th>Agend.</th><th>Atend.</th><th>Vendas</th><th>VGV</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+
+    <div class="card" id="rel" hidden>
+      <h2>Relatório em planilha</h2>
+      <p class="vazio" id="rel-desc">Uma planilha Excel com o resumo, a contagem por origem e todos os lançamentos.</p>
+      <button class="btn" type="button" id="rel-btn">Baixar relatório (.xlsx)</button>
+      <p class="vazio" id="rel-st" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<datalist id="projetos"></datalist>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<nav aria-label="Seções"><div class="in" id="nav">
+  <button type="button" data-go="captacao" aria-current="page">Captação</button>
+  <button type="button" data-go="agendamento">Agenda</button>
+  <button type="button" data-go="atendimento">Atendimento</button>
+  <button type="button" data-go="venda">Vendas</button>
+  <button type="button" data-go="resumo">Resumo</button>
+</div></nav>
+
+<style>
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:48px 16px}
+#login form{max-width:360px;margin:0 auto}
+#perfil .btn,#sair[hidden]{display:none}
+[hidden]{display:none!important}
+</style>
+<div id="login"><form class="card" id="f-login" novalidate>
+  <h2>Entrar no GGTIME</h2>
+  <div><label class="lbl" for="lg-nome">Nome do corretor</label><input type="text" id="lg-nome" autocomplete="username" maxlength="80"></div>
+  <div><label class="lbl" for="lg-cod">Código <span class="hint">· no primeiro acesso, crie um de 4 a 6 números</span></label><input type="text" id="lg-cod" inputmode="numeric" autocomplete="off" maxlength="20"></div>
+  <p class="erro" id="lg-erro" hidden></p>
+  <button class="btn" type="submit" id="lg-btn">Entrar</button>
+</form></div>
+<script>
+/* liga as telas do painel à planilha Google */
+(function(){
+  const $=s=>document.querySelector(s);
+  let nome='',codigo='',regs=[],liberar;
+  const pronto=new Promise(r=>{liberar=r}),ouvintes=[];
+  const API='https://script.google.com/macros/s/AKfycbzVnfWxmXGZ7BdL2dyiDc8iYZSTZGse6iXkIh_NCUI2XZelvv9Gc5XKtmyNN2J9pjae/exec';
+  const chamar=async(fn,...a)=>{
+    let j;
+    try{j=await(await fetch(API,{method:'POST',body:JSON.stringify({fn:fn,a:a})})).json()}
+    catch(e){throw new Error('Sem conexão. Verifique a internet e tente de novo.')}
+    if(j.erro)throw new Error(j.erro);
+    return j.ok;
+  };
+  const foto=()=>({docs:regs.map(r=>({id:r.id,data:()=>r}))});
+  function receber(res){regs=res.regs;ouvintes.forEach(f=>f(foto()))}
+  async function gravar(fn,...a){
+    try{receber(await chamar(fn,nome,codigo,...a))}
+    catch(e){alert(e.message||'Não foi possível salvar.');throw e}
+  }
+  const db={
+    doc:p=>{
+      const id=p.split('/')[3];
+      return{
+        set:v=>id?gravar('salvar',id,v):Promise.resolve(),
+        delete:()=>gravar('excluir',id),
+        onSnapshot:f=>f({exists:true,data:()=>({nome:nome})})
+      };
+    },
+    collection:()=>({
+      add:v=>gravar('salvar',null,v),
+      get:async()=>foto(),
+      onSnapshot:f=>{ouvintes.push(f);f(foto())}
+    })
+  };
+  const user={id:async()=>'eu',canEdit:async()=>false,me:async()=>({})};
+  window.claude={use:async n=>{await pronto;return n==='db'?db:n==='user'?user:null}};
+
+  async function entrar(n,c){
+    const er=$('#lg-erro'),btn=$('#lg-btn');er.hidden=true;btn.disabled=true;btn.textContent='Entrando…';
+    try{
+      const res=await chamar('entrar',n,c);
+      nome=res.nome;codigo=c;regs=res.regs;
+      try{localStorage.setItem('painel',JSON.stringify([nome,codigo]))}catch(e){}
+      $('#login').hidden=true;$('#login').style.display='none';
+      liberar();
+    }catch(e){er.textContent=e.message||'Não foi possível entrar.';er.hidden=false}
+    finally{btn.disabled=false;btn.textContent='Entrar'}
+  }
+  $('#f-login').addEventListener('submit',e=>{e.preventDefault();entrar($('#lg-nome').value.trim(),$('#lg-cod').value.trim())});
+  $('#sair').addEventListener('click',()=>{try{localStorage.removeItem('painel')}catch(e){}codigo='';location.reload();$('#login').style.display=''});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&codigo)chamar('entrar',nome,codigo).then(receber).catch(()=>{})});
+  try{const g=JSON.parse(localStorage.getItem('painel'));if(g){$('#lg-nome').value=g[0];$('#lg-cod').value=g[1];entrar(g[0],g[1])}}catch(e){}
+})();
+</script>
+<script>
+(function(){
+const ORIGENS=['Chat','Oferta','PAP','Pirata','Carteira','Shopping','Ponto de captação','Vez','Outros'];
+const SLUG={'Chat':'chat','Oferta':'oferta','PAP':'pap','Pirata':'pirata','Carteira':'carteira','Shopping':'shopping','Ponto de captação':'ponto','Vez':'vez','Outros':'outros'};
+let capSem='',capSujo=false;
+const TIPOS=['captacao','agendamento','atendimento','venda'];
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const pad=n=>String(n).padStart(2,'0');
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const agora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtData=s=>{if(!s)return '';const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function parseMoney(v){
+  let s=String(v||'').replace(/[R$\s]/g,'');
+  if(!s)return 0;
+  if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);
+  return(isFinite(n)&&n>=0)?n:NaN;
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+let db=null,dl=null,uid=null,admin=false,nome='',regs=[],team=null,loaded=false,editando=false,tabAtual='captacao';
+
+/* origens (mesma lista em todas as abas) */
+$$('.origens').forEach((box,i)=>{
+  ORIGENS.forEach(o=>{
+    const l=el('label'),inp=document.createElement('input'),sp=el('span',null,o);
+    inp.type='radio';inp.name='origem';inp.value=o;if(o===ORIGENS[0])inp.required=true;
+    l.append(inp,sp);box.append(l);
+  });
+});
+
+/* data e hora: o valor só vale se a pessoa mexeu, senão vale o momento do lançamento */
+function marcar(form){
+  ['data','hora'].forEach(n=>{
+    const f=form.elements[n];
+    if(f)f.addEventListener('input',()=>{f.dataset.touched='1'});
+  });
+}
+function padroes(form){
+  const d=form.elements.data,h=form.elements.hora;
+  if(d&&!d.dataset.touched)d.value=hoje();
+  if(h&&!h.dataset.touched)h.value=agora();
+}
+TIPOS.forEach(t=>marcar($('#f-'+t)));
+function padroesAtuais(){TIPOS.forEach(t=>padroes($('#f-'+t)));capAtualizar()}
+
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.hidden=false;
+  clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2600);
+}
+function aviso(msg){const a=$('#aviso');a.textContent=msg||'';a.hidden=!msg}
+
+/* captação: resumo semanal em abas (segunda a domingo; a semana pertence ao mês em que termina) */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let capDraft={};
+/* Semana 1 = 28/12/2026 (segunda) a 03/01/2027; a numeração segue direto */
+const SEM1='2026-12-28';
+const numSemana=ini=>Math.round((Date.parse(ini)-Date.parse(SEM1))/6048e5)+1;
+const isoD=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+const fmtDM=s=>{const p=s.split('-');return p[2]+'/'+p[1]};
+function semanaDe(s){
+  const p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const f=new Date(d);f.setDate(f.getDate()+6);
+  return{ini:isoD(d),fim:isoD(f)};
+}
+function semanasDoMes(y,m){
+  const out=[],d=new Date(y,m,1);
+  while(d.getDay()!==0)d.setDate(d.getDate()+1);
+  while(d.getMonth()===m){
+    const ini=new Date(d);ini.setDate(ini.getDate()-6);
+    out.push({ini:isoD(ini),fim:isoD(d)});
+    d.setDate(d.getDate()+7);
+  }
+  return out;
+}
+function capSoma(r){
+  const s={l:0,e:0},it=r.itens||{};
+  Object.keys(it).forEach(k=>{s.l+=it[k].l||0;s.e+=it[k].e||0});
+  return s;
+}
+function montarGrid(){
+  const g=$('#cap-grid');if(g.childElementCount)return;
+  g.append(el('div','h','Origem'),el('div','h','Lançam.'),el('div','h','Estoque'));
+  ORIGENS.forEach(o=>{
+    g.append(el('div','o',o));
+    ['l','e'].forEach(k=>{
+      const i=document.createElement('input');
+      i.type='number';i.min='0';i.step='1';i.inputMode='numeric';i.placeholder='0';
+      i.id='cap-'+SLUG[o]+'-'+k;i.dataset.o=SLUG[o];i.dataset.k=k;
+      i.setAttribute('aria-label',o+' '+(k==='l'?'Lançamento':'Estoque'));
+      g.append(i);
+    });
+  });
+}
+function capTotal(){let t=0;$$('#cap-grid input').forEach(i=>{t+=Number(i.value)||0});$('#cap-tot').textContent=t}
+function lerGrid(){const o={};$$('#cap-grid input').forEach(i=>{o[i.dataset.o+'_'+i.dataset.k]=i.value});return o}
+function capAtualizar(forcar){
+  montarGrid();
+  const inp=$('#cap-data');
+  if(!inp.value)inp.value=semanaDe(hoje()).ini;
+  if(inp.value<SEM1)inp.value=SEM1;
+  const w=semanaDe(inp.value);
+  inp.value=w.ini;
+  const f=w.fim.split('-'),y=+f[0],m=+f[1]-1;
+  $('#mes-nome').textContent=MESES[m]+' '+y;
+  $('#mes-ant').disabled=y===2027&&m===0;
+  const sems=semanasDoMes(y,m);
+  const tabs=$('#cap-tabs');
+  tabs.replaceChildren(...sems.map(s=>{
+    const b=el('button','stab');b.type='button';b.setAttribute('role','tab');
+    const reg=regs.find(x=>x.tipo==='captacao'&&x.semana===s.ini);
+    b.append(el('b',null,'Semana '+numSemana(s.ini)),el('span',null,fmtDM(s.ini)+' a '+fmtDM(s.fim)+(reg?' · '+(reg.total||0):'')));
+    b.setAttribute('aria-selected',s.ini===w.ini?'true':'false');
+    b.addEventListener('click',()=>{inp.value=s.ini;capAtualizar()});
+    return b;
+  }));
+  $('#cap-sem').textContent='Semana '+numSemana(w.ini)+' · segunda '+fmtData(w.ini)+' a domingo '+fmtData(w.fim);
+  if(!forcar&&w.ini===capSem)return;
+  const sel=tabs.querySelector('[aria-selected=true]');
+  if(sel&&sel.scrollIntoView)sel.scrollIntoView({inline:'center',block:'nearest'});
+  capSem=w.ini;
+  const r=regs.find(x=>x.tipo==='captacao'&&x.semana===w.ini);
+  const dr=capDraft[w.ini];
+  $$('#cap-grid input').forEach(i=>{
+    if(dr){i.value=dr[i.dataset.o+'_'+i.dataset.k]||''}
+    else{const x=r&&r.itens&&r.itens[i.dataset.o]?r.itens[i.dataset.o][i.dataset.k]:0;i.value=x?x:''}
+  });
+  capTotal();
+}
+function capMesMover(d){
+  const w=semanaDe($('#cap-data').value||hoje()),f=w.fim.split('-');
+  const nd=new Date(+f[0],+f[1]-1+d,1);
+  $('#cap-data').value=semanasDoMes(nd.getFullYear(),nd.getMonth())[0].ini;
+  capAtualizar();
+}
+$('#mes-ant').addEventListener('click',()=>capMesMover(-1));
+$('#mes-prox').addEventListener('click',()=>capMesMover(1));
+$('#cap-grid').addEventListener('input',()=>{capDraft[capSem]=lerGrid();capTotal()});
+async function enviarCaptacao(form){
+  const er=form.querySelector('.erro');er.hidden=true;
+  const falha=m=>{er.textContent=m;er.hidden=false};
+  if(!db||!uid)return falha('Entre na sua conta para lançar dados.');
+  if(!nome){const pe=$('#nome-erro');pe.textContent='Informe seu nome antes de lançar.';pe.hidden=false;$('#nome-in').focus();return}
+  const w=semanaDe($('#cap-data').value||hoje()),itens={};
+  let total=0,ok=true;
+  $$('#cap-grid input').forEach(i=>{
+    const raw=i.value.trim(),n=raw===''?0:Number(raw);
+    if(!Number.isInteger(n)||n<0){ok=false;return}
+    if(!itens[i.dataset.o])itens[i.dataset.o]={l:0,e:0};
+    itens[i.dataset.o][i.dataset.k]=n;total+=n;
+  });
+  if(!ok)return falha('Use só números inteiros, a partir de zero.');
+  if(!total)return falha('Informe ao menos uma captação na semana.');
+  const btn=form.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+    await db.doc('corretores/'+uid+'/registros/cap-'+w.ini).set({tipo:'captacao',semana:w.ini,data:w.ini,fim:w.fim,itens:itens,total:total,criadoEm:Date.now()});
+    delete capDraft[w.ini];
+    capAtualizar(true);
+    toast('Resumo da semana salvo');
+  }catch(x){falha('Não foi possível salvar. Confira se você tem acesso para lançar dados e tente de novo.')}
+  finally{btn.disabled=false}
+}
+
+/* navegação */
+function ir(tab){
+  tabAtual=tab;
+  $$('section[data-tab]').forEach(s=>{s.hidden=s.dataset.tab!==tab});
+  $$('#nav button').forEach(b=>{if(b.dataset.go===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  padroesAtuais();
+  if(tab==='resumo'){renderResumo();if(admin&&!team)carregarEquipe()}
+  window.scrollTo(0,0);
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b)ir(b.dataset.go)});
+
+/* perfil */
+function renderPerfil(){
+  const ver=!!nome&&!editando;
+  $('#perfil-ver').hidden=!ver;
+  $('#perfil-edit').hidden=ver;
+  $('#nome-ver').textContent=nome;
+  $('#who').textContent=nome;
+}
+$('#nome-alt').addEventListener('click',()=>{editando=true;$('#nome-in').value=nome;renderPerfil();$('#nome-in').focus()});
+$('#perfil-edit').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const er=$('#nome-erro');er.hidden=true;
+  const v=$('#nome-in').value.trim();
+  if(!db||!uid){er.textContent='Entre na sua conta para salvar.';er.hidden=false;return}
+  if(!v){er.textContent='Digite o nome do corretor.';er.hidden=false;return}
+  try{
+    await db.doc('corretores/'+uid).set({nome:v});
+    editando=false;
+  }catch(x){er.textContent='Não foi possível salvar o nome. Confira se você tem acesso para lançar dados.';er.hidden=false}
+});
+
+/* lançamentos */
+function item(r){
+  const li=el('li','it'),main=el('div','it-main');
+  let t,m;
+  if(r.tipo==='captacao'){const cs=capSoma(r);t='Semana de '+fmtData(r.semana)+' a '+fmtData(r.fim);m='Lançamento '+cs.l+' · Estoque '+cs.e}
+  else if(r.tipo==='venda'){t=r.projeto;m=[fmtData(r.data),r.modalidade,r.origem,r.ponto&&'Pontos: '+r.ponto].filter(Boolean).join(' · ')}
+  else{t=r.projeto;m=[fmtData(r.data),r.hora,r.categoria,r.modalidade,r.origem].filter(Boolean).join(' · ')}
+  main.append(el('div','it-t',t),el('div','it-m',m));
+  if(r.tipo==='venda'){
+    main.append(el('div','it-m','Corretor '+brl.format(r.comCorretor||0)+' · Gerente '+brl.format(r.comGerente||0)+' · Diretor '+brl.format(r.comDiretor||0)));
+  }
+  li.append(main);
+  if(r.tipo==='venda')li.append(el('div','it-v',brl.format(r.vgv||0)));
+  if(r.tipo==='captacao'){
+    li.append(el('div','it-v',String(r.total||0)));
+    const eb=el('button','del','Editar');eb.type='button';
+    eb.addEventListener('click',()=>{$('#cap-data').value=r.semana;delete capDraft[r.semana];capAtualizar(true);window.scrollTo(0,0)});
+    if(r.semana>=SEM1)li.append(eb);
+  }
+  const b=el('button','del','Excluir');b.type='button';
+  b.addEventListener('click',()=>excluir(r,b));
+  li.append(b);
+  return li;
+}
+function excluir(r,b){
+  if(!b.dataset.arm){
+    b.dataset.arm='1';b.textContent='Confirmar?';b.classList.add('arm');
+    setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Excluir';b.classList.remove('arm')}},3000);
+    return;
+  }
+  db.doc('corretores/'+uid+'/registros/'+r.id).delete().catch(()=>toast('Não foi possível excluir.'));
+}
+function ordenar(rs){
+  return rs.slice().sort((a,b)=>((b.data||'')+(b.hora||'')).localeCompare((a.data||'')+(a.hora||''))||((b.criadoEm||0)-(a.criadoEm||0)));
+}
+function renderListas(){
+  TIPOS.forEach(t=>{
+    const rs=ordenar(regs.filter(r=>r.tipo===t));
+    $('#n-'+t).textContent=rs.length;
+    $('#l-'+t).replaceChildren(...rs.slice(0,80).map(item));
+    $('#v-'+t).hidden=rs.length>0;
+  });
+  const dl_=$('#projetos');
+  const ps=Array.from(new Set(regs.map(r=>r.projeto).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  dl_.replaceChildren(...ps.map(p=>{const o=document.createElement('option');o.value=p;return o}));
+}
+
+TIPOS.forEach(t=>{
+  const form=$('#f-'+t);
+  form.addEventListener('submit',e=>{e.preventDefault();if(t==='captacao')enviarCaptacao(form);else enviar(t,form)});
+});
+async function enviar(tipo,form){
+  const er=form.querySelector('.erro');er.hidden=true;
+  const falha=m=>{er.textContent=m;er.hidden=false};
+  if(!db||!uid)return falha('Entre na sua conta para lançar dados.');
+  if(!nome){ir('captacao');const pe=$('#nome-erro');pe.textContent='Informe seu nome antes de lançar.';pe.hidden=false;$('#nome-in').focus();return}
+  if(!form.reportValidity())return;
+  const E=form.elements,o={tipo,criadoEm:Date.now()};
+  o.data=E.data.dataset.touched?E.data.value:hoje();
+  if(E.hora)o.hora=E.hora.dataset.touched?E.hora.value:agora();
+  if(E.modalidade)o.modalidade=E.modalidade.value;
+  if(E.projeto)o.projeto=E.projeto.value.trim();
+  if(E.categoria)o.categoria=E.categoria.value;
+  o.origem=E.origem.value;
+  if(E.ponto)o.ponto=E.ponto.value.trim();
+  if(tipo==='venda'){
+    const campos=[['vgv','vgv'],['comCorretor','comCorretor'],['comGerente','comGerente'],['comDiretor','comDiretor']];
+    for(const c of campos){
+      const v=parseMoney(E[c[0]].value);
+      if(Number.isNaN(v))return falha('Confira os valores em reais. Exemplo: 1.250.000,00');
+      o[c[1]]=v;
+    }
+  }
+  if(Array.from(form.querySelectorAll('input[required]:not([type=radio])')).some(i=>!i.value.trim()))return falha('Preencha todos os campos.');
+  const btn=form.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+    await db.collection('corretores/'+uid+'/registros').add(o);
+    form.reset();
+    ['data','hora'].forEach(n=>{if(E[n])delete E[n].dataset.touched});
+    padroes(form);
+    toast('Lançamento salvo');
+  }catch(x){
+    falha('Não foi possível salvar. Confira se você tem acesso para lançar dados e tente de novo.');
+  }finally{btn.disabled=false}
+}
+
+/* resumo */
+function filtra(rs){
+  const de=$('#de').value,ate=$('#ate').value;
+  return rs.filter(r=>(!de||(r.data||'')>=de)&&(!ate||(r.data||'')<=ate));
+}
+function contar(rs){
+  const c={captacao:0,agendamento:0,atendimento:0,venda:0,vgv:0,cc:0,cg:0,cd:0};
+  rs.forEach(r=>{
+    if(r.tipo==='captacao')c.captacao+=r.total||0;
+    else if(c[r.tipo]!==undefined)c[r.tipo]++;
+    if(r.tipo==='venda'){c.vgv+=r.vgv||0;c.cc+=r.comCorretor||0;c.cg+=r.comGerente||0;c.cd+=r.comDiretor||0}
+  });
+  return c;
+}
+function porOrigem(rs){
+  const m={};ORIGENS.forEach(o=>{m[o]={captacao:0,agendamento:0,atendimento:0,venda:0}});
+  rs.forEach(r=>{
+    if(r.tipo==='captacao'){ORIGENS.forEach(o=>{const x=(r.itens||{})[SLUG[o]];if(x)m[o].captacao+=(x.l||0)+(x.e||0)});return}
+    if(m[r.origem]&&m[r.origem][r.tipo]!==undefined)m[r.origem][r.tipo]++;
+  });
+  return m;
+}
+function td(txt){return el('td',null,String(txt))}
+function renderResumo(){
+  const rs=filtra(regs),c=contar(rs);
+  TIPOS.forEach(t=>{$('#k-'+t).textContent=c[t]});
+  $('#k-vgv').textContent=brl.format(c.vgv);
+  const m=porOrigem(rs);
+  $('#tb-origem').replaceChildren(...ORIGENS.map(o=>{
+    const tr=el('tr');tr.append(td(o),td(m[o].captacao),td(m[o].agendamento),td(m[o].atendimento),td(m[o].venda));return tr;
+  }));
+  $('#res-tit').textContent=admin?'Seus números':'Seus números';
+  if(admin)renderEquipe();
+}
+$('#de').addEventListener('input',renderResumo);
+$('#ate').addEventListener('input',renderResumo);
+
+async function carregarTodos(){
+  if(!admin)return [{uid:uid,nome:nome||'Corretor',regs:regs.slice()}];
+  const cs=await db.collection('corretores').get();
+  const out=[];
+  for(const d of cs.docs){
+    const rs=await db.collection('corretores/'+d.id+'/registros').get();
+    out.push({uid:d.id,nome:(d.data()||{}).nome||'Sem nome',regs:rs.docs.map(x=>Object.assign({id:x.id},x.data()))});
+  }
+  return out;
+}
+async function carregarEquipe(){
+  $('#eq-st').hidden=false;$('#eq-st').textContent='Carregando a equipe…';
+  try{team=await carregarTodos();renderEquipe()}
+  catch(e){$('#eq-st').textContent='Não foi possível carregar a equipe agora. Toque em Atualizar.'}
+}
+function renderEquipe(){
+  if(!team)return;
+  const tb=$('#tb-equipe');
+  const lista=team.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  if(!lista.length){tb.hidden=true;$('#eq-st').hidden=false;$('#eq-st').textContent='Nenhum corretor lançou dados ainda.';return}
+  $('#eq-st').hidden=true;tb.hidden=false;
+  const tot={captacao:0,agendamento:0,atendimento:0,venda:0,vgv:0};
+  tb.querySelector('tbody').replaceChildren(...lista.map(t=>{
+    const c=contar(filtra(t.regs));
+    TIPOS.forEach(k=>{tot[k]+=c[k]});tot.vgv+=c.vgv;
+    const tr=el('tr');tr.append(td(t.nome),td(c.captacao),td(c.agendamento),td(c.atendimento),td(c.venda),td(brl.format(c.vgv)));return tr;
+  }));
+  const f=el('tr');f.append(td('Total'),td(tot.captacao),td(tot.agendamento),td(tot.atendimento),td(tot.venda),td(brl.format(tot.vgv)));
+  tb.querySelector('tfoot').replaceChildren(f);
+}
+$('#eq-atu').addEventListener('click',carregarEquipe);
+
+/* relatório .xlsx */
+function dt(s){const p=(s||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],12):''}
+function fmtCols(XL,ws,nRows,cols,z){
+  for(let r=1;r<nRows;r++)cols.forEach(c=>{const cell=ws[XL.utils.encode_cell({r:r,c:c})];if(cell)cell.z=z});
+}
+function folha(XL,wb,nome_,rows,larguras,datas,moeda){
+  const ws=XL.utils.aoa_to_sheet(rows,{cellDates:true});
+  ws['!cols']=larguras.map(w=>({wch:w}));
+  if(rows.length>1)ws['!autofilter']={ref:ws['!ref']};
+  fmtCols(XL,ws,rows.length,datas||[],'dd/mm/yyyy');
+  fmtCols(XL,ws,rows.length,moeda||[],'"R$" #,##0.00');
+  XL.utils.book_append_sheet(wb,ws,nome_);
+  return ws;
+}
+async function baixar(){
+  const st=$('#rel-st'),btn=$('#rel-btn');
+  if(!window.XLSX){st.textContent='A biblioteca de planilha não carregou. Recarregue a página e tente de novo.';return}
+  if(!db||!uid){st.textContent='Entre na sua conta para gerar o relatório.';return}
+  btn.disabled=true;st.textContent='Reunindo os lançamentos…';
+  try{
+    const todos=(await carregarTodos()).map(t=>({uid:t.uid,nome:t.nome,regs:filtra(t.regs)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    const XL=window.XLSX,wb=XL.utils.book_new();
+
+    const rs1=[['Corretor','Captações','Agendamentos','Atendimentos','Vendas','VGV','Comissão corretor','Comissão gerente','Comissão diretor']];
+    todos.forEach(t=>{const c=contar(t.regs);rs1.push([t.nome,c.captacao,c.agendamento,c.atendimento,c.venda,c.vgv,c.cc,c.cg,c.cd])});
+    if(todos.length){
+      const n=rs1.length,tot=['Total'];
+      for(let i=1;i<9;i++){
+        const L=String.fromCharCode(65+i);
+        tot.push({t:'n',f:'SUM('+L+'2:'+L+n+')',v:rs1.slice(1).reduce((s,r)=>s+r[i],0)});
+      }
+      rs1.push(tot);
+    }
+    folha(XL,wb,'Resumo',rs1,[26,11,14,13,9,18,18,18,18],[],[5,6,7,8]);
+
+    const todosRegs=todos.flatMap(t=>t.regs);
+    const mo=porOrigem(todosRegs);
+    const rs2=[['Origem','Captações','Agendamentos','Atendimentos','Vendas']];
+    ORIGENS.forEach(o=>rs2.push([o,mo[o].captacao,mo[o].agendamento,mo[o].atendimento,mo[o].venda]));
+    folha(XL,wb,'Por origem',rs2,[22,11,14,13,9]);
+
+    const det=tipo=>todos.flatMap(t=>t.regs.filter(r=>r.tipo===tipo).map(r=>Object.assign({corretor:t.nome},r)))
+      .sort((a,b)=>a.corretor.localeCompare(b.corretor,'pt-BR')||((a.data||'')+(a.hora||'')).localeCompare((b.data||'')+(b.hora||'')));
+
+    const capRows=[['Corretor','Semana (início)','Semana (fim)','Origem','Lançamento','Estoque','Total']];
+    det('captacao').forEach(r=>ORIGENS.forEach(o=>{
+      const x=(r.itens||{})[SLUG[o]];
+      if(x&&((x.l||0)+(x.e||0)))capRows.push([r.corretor,dt(r.semana),dt(r.fim),o,x.l||0,x.e||0,(x.l||0)+(x.e||0)]);
+    }));
+    folha(XL,wb,'Captações',capRows,[26,16,14,20,12,10,8],[1,2]);
+    const hp=['Corretor','Data','Hora','Projeto','Tipo','Origem','Estoque/Lançamento'];
+    const linhaHP=r=>[r.corretor,dt(r.data),r.hora||'',r.projeto||'',r.categoria||'',r.origem||'',r.modalidade||''];
+    folha(XL,wb,'Agendamentos',[hp].concat(det('agendamento').map(linhaHP)),[26,12,8,30,14,20,20],[1]);
+    folha(XL,wb,'Atendimentos',[hp].concat(det('atendimento').map(linhaHP)),[26,12,8,30,14,20,20],[1]);
+    folha(XL,wb,'Vendas',[['Corretor','Data','Origem','Projeto','Estoque/Lançamento','Pontos','Comissão corretor','Comissão gerente','Comissão diretor','VGV']].concat(det('venda').map(r=>[r.corretor,dt(r.data),r.origem||'',r.projeto||'',r.modalidade||'',r.ponto||'',r.comCorretor||0,r.comGerente||0,r.comDiretor||0,r.vgv||0])),[26,12,20,30,20,24,18,18,18,18],[1],[6,7,8,9]);
+
+    const buf=XL.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+    await dl.save({filename:'relatorio-corretores-'+hoje()+'.xlsx',data:buf});
+    st.textContent='Relatório gerado.';
+  }catch(e){
+    st.textContent=(e&&e.code==='declined')?'Download cancelado.':'Não foi possível gerar o relatório agora. Tente de novo em instantes.';
+  }finally{btn.disabled=false}
+}
+$('#rel-btn').addEventListener('click',baixar);
+
+/* inicialização */
+async function iniciar(){
+  renderListas();renderPerfil();
+  const c=window.claude;
+  if(!c||!c.use){aviso('Abra este painel pelo Claude para lançar e guardar dados.');return}
+  let userNs=null;
+  try{[db,userNs,dl]=await Promise.all([c.use('db'),c.use('user'),c.use('downloads')])}catch(e){}
+  if(!dl){$('#rel-btn').hidden=true;$('#rel-st').textContent='O download da planilha não está disponível aqui. Abra o painel em um navegador ou no app do Claude.'}
+  if(!db||!userNs){aviso('Entre na sua conta Claude para lançar e guardar dados.');return}
+  uid=await userNs.id();
+  if(!uid){aviso('Não foi possível identificar sua conta. Entre na sua conta Claude para lançar dados.');return}
+  admin=(await userNs.canEdit())===true;
+  $('#equipe').hidden=!admin;
+  $('#rel-desc').textContent=admin
+    ?'Uma planilha Excel com todos os corretores: resumo por corretor, contagem por origem e todos os lançamentos.'
+    :'Uma planilha Excel com o resumo, a contagem por origem e todos os seus lançamentos.';
+  const espera=setTimeout(()=>{if(!loaded)aviso('Ainda não foi possível carregar seus lançamentos. Confira sua conexão.')},10000);
+  db.doc('corretores/'+uid).onSnapshot(s=>{
+    const d=s.exists?s.data():null;
+    nome=(d&&d.nome)||'';
+    renderPerfil();
+  },()=>{});
+  db.collection('corretores/'+uid+'/registros').onSnapshot(s=>{
+    clearTimeout(espera);loaded=true;aviso('');
+    regs=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    renderListas();
+    capAtualizar(!capDraft[capSem]);
+    if(tabAtual==='resumo')renderResumo();
+  },()=>{clearTimeout(espera);aviso('Não foi possível carregar seus lançamentos. Confira se você tem acesso como colaborador.')});
+}
+padroesAtuais();
+iniciar();
+})();
+</script>
+</body>
+</html>
