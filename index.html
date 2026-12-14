@@ -166,6 +166,7 @@ nav button[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
         <div><label class="lbl" for="age-data">Data</label><input type="date" id="age-data" name="data" required></div>
         <div><label class="lbl" for="age-hora">Hora</label><input type="time" id="age-hora" name="hora" required></div>
       </div>
+      <div><label class="lbl" for="age-cli">Nome do cliente</label><input type="text" id="age-cli" name="cliente" placeholder="Nome completo" maxlength="120" autocomplete="off" required></div>
       <div><label class="lbl" for="age-proj">Projeto</label><input type="text" id="age-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
       <div><span class="lbl">Tipo de agendamento</span><div class="chips" role="radiogroup" aria-label="Tipo de agendamento"><label><input type="radio" name="categoria" value="Indicação" required><span>Indicação</span></label><label><input type="radio" name="categoria" value="Retorno"><span>Retorno</span></label></div></div>
       <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
@@ -188,6 +189,7 @@ nav button[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
         <div><label class="lbl" for="ate-data">Data</label><input type="date" id="ate-data" name="data" required></div>
         <div><label class="lbl" for="ate-hora">Hora</label><input type="time" id="ate-hora" name="hora" required></div>
       </div>
+      <div><label class="lbl" for="ate-cli">Nome do cliente</label><input type="text" id="ate-cli" name="cliente" placeholder="Nome completo" maxlength="120" autocomplete="off" required></div>
       <div><label class="lbl" for="ate-proj">Projeto</label><input type="text" id="ate-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
       <div><span class="lbl">Tipo de atendimento</span><div class="chips" role="radiogroup" aria-label="Tipo de atendimento"><label><input type="radio" name="categoria" value="Indicação" required><span>Indicação</span></label><label><input type="radio" name="categoria" value="Retorno"><span>Retorno</span></label><label><input type="radio" name="categoria" value="Espontânea"><span>Espontânea</span></label></div></div>
       <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
@@ -210,6 +212,8 @@ nav button[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
         <div><label class="lbl" for="ven-data">Data</label><input type="date" id="ven-data" name="data" required></div>
         <div><label class="lbl" for="ven-proj">Projeto</label><input type="text" id="ven-proj" name="projeto" list="projetos" placeholder="Nome do empreendimento" maxlength="120" required></div>
       </div>
+      <div><label class="lbl" for="ven-cli">Nome do cliente</label><input type="text" id="ven-cli" name="cliente" placeholder="Nome completo" maxlength="120" autocomplete="off" required></div>
+      <div><label class="lbl" for="ven-uni">Unidade</label><input type="text" id="ven-uni" name="unidade" placeholder="Número da unidade" maxlength="120" autocomplete="off" required></div>
       <div><span class="lbl">Origem</span><div class="chips origens" role="radiogroup" aria-label="Origem"></div></div>
       <div><span class="lbl">Estoque ou lançamento</span><div class="chips" role="radiogroup" aria-label="Estoque ou lançamento"><label><input type="radio" name="modalidade" value="Estoque" required><span>Estoque</span></label><label><input type="radio" name="modalidade" value="Lançamento"><span>Lançamento</span></label></div></div>
       <div><label class="lbl" for="ven-ponto">Pontos</label><input type="text" id="ven-ponto" name="ponto" placeholder="Digite os pontos" maxlength="120" required></div>
@@ -555,8 +559,8 @@ function item(r){
   const li=el('li','it'),main=el('div','it-main');
   let t,m;
   if(r.tipo==='captacao'){const cs=capSoma(r);t='Semana de '+fmtData(r.semana)+' a '+fmtData(r.fim);m='Lançamento '+cs.l+' · Estoque '+cs.e}
-  else if(r.tipo==='venda'){t=r.projeto;m=[fmtData(r.data),r.modalidade,r.origem,r.ponto&&'Pontos: '+r.ponto].filter(Boolean).join(' · ')}
-  else{t=r.projeto;m=[fmtData(r.data),r.hora,r.categoria,r.modalidade,r.origem].filter(Boolean).join(' · ')}
+  else if(r.tipo==='venda'){t=r.projeto;m=[fmtData(r.data),r.cliente&&'Cliente: '+r.cliente,r.unidade&&'Unidade: '+r.unidade,r.modalidade,r.origem,r.ponto&&'Pontos: '+r.ponto].filter(Boolean).join(' · ')}
+  else{t=r.projeto;m=[fmtData(r.data),r.hora,r.cliente&&'Cliente: '+r.cliente,r.categoria,r.modalidade,r.origem].filter(Boolean).join(' · ')}
   main.append(el('div','it-t',t),el('div','it-m',m));
   if(r.tipo==='venda'){
     main.append(el('div','it-m','Corretor '+brl.format(r.comCorretor||0)+' · Gerente '+brl.format(r.comGerente||0)+' · Diretor '+brl.format(r.comDiretor||0)));
@@ -615,6 +619,8 @@ async function enviar(tipo,form){
   if(E.categoria)o.categoria=E.categoria.value;
   o.origem=E.origem.value;
   if(E.ponto)o.ponto=E.ponto.value.trim();
+  if(E.cliente)o.cliente=E.cliente.value.trim();
+  if(E.unidade)o.unidade=E.unidade.value.trim();
   if(tipo==='venda'){
     const campos=[['vgv','vgv'],['comCorretor','comCorretor'],['comGerente','comGerente'],['comDiretor','comDiretor']];
     for(const c of campos){
@@ -755,11 +761,11 @@ async function baixar(){
       if(x&&((x.l||0)+(x.e||0)))capRows.push([r.corretor,dt(r.semana),dt(r.fim),o,x.l||0,x.e||0,(x.l||0)+(x.e||0)]);
     }));
     folha(XL,wb,'Captações',capRows,[26,16,14,20,12,10,8],[1,2]);
-    const hp=['Corretor','Data','Hora','Projeto','Tipo','Origem','Estoque/Lançamento'];
-    const linhaHP=r=>[r.corretor,dt(r.data),r.hora||'',r.projeto||'',r.categoria||'',r.origem||'',r.modalidade||''];
-    folha(XL,wb,'Agendamentos',[hp].concat(det('agendamento').map(linhaHP)),[26,12,8,30,14,20,20],[1]);
-    folha(XL,wb,'Atendimentos',[hp].concat(det('atendimento').map(linhaHP)),[26,12,8,30,14,20,20],[1]);
-    folha(XL,wb,'Vendas',[['Corretor','Data','Origem','Projeto','Estoque/Lançamento','Pontos','Comissão corretor','Comissão gerente','Comissão diretor','VGV']].concat(det('venda').map(r=>[r.corretor,dt(r.data),r.origem||'',r.projeto||'',r.modalidade||'',r.ponto||'',r.comCorretor||0,r.comGerente||0,r.comDiretor||0,r.vgv||0])),[26,12,20,30,20,24,18,18,18,18],[1],[6,7,8,9]);
+    const hp=['Corretor','Data','Hora','Projeto','Tipo','Origem','Estoque/Lançamento','Cliente'];
+    const linhaHP=r=>[r.corretor,dt(r.data),r.hora||'',r.projeto||'',r.categoria||'',r.origem||'',r.modalidade||'',r.cliente||''];
+    folha(XL,wb,'Agendamentos',[hp].concat(det('agendamento').map(linhaHP)),[26,12,8,30,14,20,20,30],[1]);
+    folha(XL,wb,'Atendimentos',[hp].concat(det('atendimento').map(linhaHP)),[26,12,8,30,14,20,20,30],[1]);
+    folha(XL,wb,'Vendas',[['Corretor','Data','Origem','Projeto','Estoque/Lançamento','Pontos','Comissão corretor','Comissão gerente','Comissão diretor','VGV','Cliente','Unidade']].concat(det('venda').map(r=>[r.corretor,dt(r.data),r.origem||'',r.projeto||'',r.modalidade||'',r.ponto||'',r.comCorretor||0,r.comGerente||0,r.comDiretor||0,r.vgv||0,r.cliente||'',r.unidade||''])),[26,12,20,30,20,24,18,18,18,18,30,12],[1],[6,7,8,9]);
 
     const buf=XL.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
     await dl.save({filename:'relatorio-corretores-'+hoje()+'.xlsx',data:buf});
